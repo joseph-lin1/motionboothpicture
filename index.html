@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motion Picture Booth — Cinematic Photo & Video Booths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF7F2;
+    --charcoal: #1A1614;
+    --deep-brown: #2C1F1A;
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --rust: #8B3A1E;
+    --film-red: #C13B2A;
+    --muted-tan: #B8A898;
+    --dark-mid: #241C18;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+    opacity: 0.6;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: normal;
+  }
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(26,22,20,0.95) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+    text-decoration: none;
+    position: relative;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    position: relative;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-tan);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--charcoal);
+    padding: 10px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 120px 64px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 6vw, 90px);
+    line-height: 0.95;
+    font-weight: 900;
+    color: var(--cream);
+    margin-bottom: 32px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted-tan);
+    line-height: 1.6;
+    max-width: 380px;
+    margin-bottom: 56px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--charcoal);
+    padding: 16px 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-block;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; right: -4px;
+    width: 100%; height: 100%;
+    border: 1px solid var(--gold);
+    transition: all 0.25s;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translate(-2px, -2px); }
+  .btn-primary:hover::after { transform: translate(4px, 4px); }
+
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--gold); }
+  .btn-ghost-arrow {
+    width: 32px; height: 32px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: transform 0.2s;
+  }
+  .btn-ghost:hover .btn-ghost-arrow { transform: rotate(45deg); }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-film-strip {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .film-frame {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .film-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15) 0%, transparent 60%);
+    z-index: 1;
+  }
+
+  .film-frame-inner {
+    width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+    filter: sepia(20%) contrast(1.1);
+  }
+
+  .film-frame:nth-child(1) .film-frame-inner { background-image: linear-gradient(135deg, #3D2B1F 0%, #1A1614 100%); }
+  .film-frame:nth-child(2) .film-frame-inner { background-image: linear-gradient(135deg, #2C1F1A 0%, #3D2B1F 100%); }
+  .film-frame:nth-child(3) .film-frame-inner { background-image: linear-gradient(135deg, #1A1614 0%, #2C1F1A 100%); }
+
+  /* Film sprockets */
+  .film-sprockets-left, .film-sprockets-right {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 28px;
+    z-index: 3;
+    background: var(--charcoal);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    padding: 20px 0;
+    gap: 0;
+  }
+  .film-sprockets-left { left: 0; border-right: 1px solid #333; }
+  .film-sprockets-right { right: 0; border-left: 1px solid #333; }
+
+  .sprocket {
+    width: 14px; height: 10px;
+    background: var(--dark-mid);
+    border: 1px solid #444;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .hero-overlay-text {
+    position: absolute;
+    bottom: 48px;
+    right: 40px;
+    z-index: 4;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* Decorative booth icon */
+  .booth-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    text-align: center;
+  }
+  .booth-icon svg {
+    width: 120px;
+    height: 160px;
+    opacity: 0.85;
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--gold);
+    color: var(--charcoal);
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    z-index: 2;
+  }
+  .ticker-inner {
+    display: inline-flex;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0 48px;
+  }
+  .ticker-dot {
+    color: var(--rust);
+    margin: 0 4px;
+  }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SERVICES */
+  .services {
+    padding: 120px 64px;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, #444, transparent);
+    max-width: 80px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 60px);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 64px;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .service-card {
+    background: var(--deep-brown);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s ease;
+    cursor: none;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(201,168,76,0.08) 100%);
+    transition: opacity 0.35s;
+    opacity: 0;
+  }
+  .service-card:hover { background: #2e201a; }
+  .service-card:hover::before { opacity: 1; }
+
+  .service-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(201,168,76,0.08);
+    line-height: 1;
+    position: absolute;
+    top: 16px; right: 24px;
+    font-style: italic;
+    transition: color 0.35s;
+  }
+  .service-card:hover .service-number { color: rgba(201,168,76,0.15); }
+
+  .service-icon {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 28px;
+    transition: transform 0.25s;
+  }
+  .service-card:hover .service-icon { transform: scale(1.1) rotate(-3deg); }
+
+  .service-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .service-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--muted-tan);
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+
+  .service-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: gap 0.2s;
+  }
+  .service-link:hover { gap: 18px; }
+  .service-link::after { content: '→'; }
+
+  /* PROCESS */
+  .process {
+    padding: 120px 64px;
+    background: var(--deep-brown);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .process::before {
+    content: 'HOW IT WORKS';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 160px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+    font-style: italic;
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    margin-top: 64px;
+    position: relative;
+  }
+
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 60px; right: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0.3;
+  }
+
+  .process-step {
+    text-align: center;
+    position: relative;
+  }
+
+  .step-num {
+    width: 56px; height: 56px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--gold);
+    position: relative;
+    background: var(--deep-brown);
+    z-index: 1;
+  }
+
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--muted-tan);
+    line-height: 1.65;
+  }
+
+  /* GALLERY STRIP */
+  .gallery-strip {
+    padding: 80px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .gallery-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    animation: scroll-left 30s linear infinite;
+  }
+  .gallery-row:nth-child(2) { animation: scroll-right 35s linear infinite; }
+
+  @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes scroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+  .gallery-item {
+    width: 280px;
+    height: 200px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gallery-item-inner {
+    width: 100%; height: 100%;
+    transition: transform 0.4s;
+    position: relative;
+  }
+
+  .gallery-item:hover .gallery-item-inner { transform: scale(1.05); }
+
+  .gallery-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(26,22,20,0.85) 0%, transparent 100%);
+    padding: 24px 16px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+
+  /* Gallery colors for visual interest */
+  .g1 { background: linear-gradient(135deg, #3D2B1F, #5C3D2E); }
+  .g2 { background: linear-gradient(135deg, #2C3E2D, #1A2E1B); }
+  .g3 { background: linear-gradient(135deg, #3E2C1A, #5C4020); }
+  .g4 { background: linear-gradient(135deg, #1E2C3E, #152036); }
+  .g5 { background: linear-gradient(135deg, #3E1A2C, #5C2040); }
+  .g6 { background: linear-gradient(135deg, #2C1A3E, #3A2050); }
+  .g7 { background: linear-gradient(135deg, #3E3020, #5C4830); }
+  .g8 { background: linear-gradient(135deg, #203E1A, #185014); }
+
+  /* PRICING */
+  .pricing {
+    padding: 120px 64px;
+    background: var(--charcoal);
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 64px;
+  }
+
+  .pricing-card {
+    background: var(--deep-brown);
+    padding: 56px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .pricing-card.featured {
+    background: var(--gold);
+    color: var(--charcoal);
+  }
+  .pricing-card:not(.featured):hover { transform: translateY(-4px); }
+
+  .pricing-tier {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .pricing-card.featured .pricing-tier { color: var(--charcoal); opacity: 0.6; }
+
+  .pricing-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 8px;
+  }
+  .pricing-card.featured .pricing-name { color: var(--charcoal); }
+
+  .pricing-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin: 24px 0;
+  }
+  .pricing-price span {
+    font-size: 20px;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .pricing-card.featured .pricing-price { color: var(--charcoal); }
+
+  .pricing-features {
+    list-style: none;
+    margin: 32px 0 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pricing-features li {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--muted-tan);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pricing-card.featured .pricing-features li { color: rgba(44,31,26,0.75); }
+  .pricing-features li::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 10px;
+    font-style: normal;
+    flex-shrink: 0;
+  }
+  .pricing-card.featured .pricing-features li::before { color: var(--charcoal); }
+
+  .pricing-btn {
+    display: block;
+    text-align: center;
+    padding: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.25s;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+  .pricing-btn:hover { background: var(--gold); color: var(--charcoal); }
+  .pricing-card.featured .pricing-btn { border-color: var(--charcoal); color: var(--charcoal); }
+  .pricing-card.featured .pricing-btn:hover { background: var(--charcoal); color: var(--gold); }
+
+  .featured-badge {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--charcoal);
+    color: var(--gold);
+    padding: 4px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    padding: 120px 64px;
+    background: var(--deep-brown);
+    overflow: hidden;
+  }
+
+  .testimonials-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .testimonials-quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .testimonial {
+    position: relative;
+    padding-left: 28px;
+    border-left: 2px solid var(--gold);
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    cursor: none;
+  }
+  .testimonial.active, .testimonial:hover { opacity: 1; }
+
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .testimonial-author {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .testimonials-stat {
+    text-align: center;
+  }
+
+  .stat-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    font-weight: 900;
+    font-style: italic;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--muted-tan);
+    display: block;
+    margin-top: 8px;
+  }
+
+  .stat-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(184,168,152,0.5);
+    display: block;
+    margin-top: 12px;
+  }
+
+  /* CTA BAND */
+  .cta-band {
+    padding: 100px 64px;
+    background: var(--charcoal);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 4vw, 64px);
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1.05;
+  }
+  .cta-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-input {
+    background: var(--deep-brown);
+    border: 1px solid #3a2e28;
+    color: var(--cream);
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-input::placeholder { color: rgba(184,168,152,0.4); }
+  .form-input:focus { border-color: var(--gold); }
+
+  .form-select {
+    background: var(--deep-brown);
+    border: 1px solid #3a2e28;
+    color: var(--cream);
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    appearance: none;
+    cursor: none;
+  }
+  .form-select:focus { border-color: var(--gold); }
+
+  .form-submit {
+    background: var(--gold);
+    border: none;
+    color: var(--charcoal);
+    padding: 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    cursor: none;
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .form-submit:hover { background: var(--gold-light); }
+
+  /* FOOTER */
+  footer {
+    background: var(--deep-brown);
+    padding: 64px 64px 40px;
+    border-top: 1px solid #2a1e18;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 56px;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 16px;
+  }
+  .footer-brand span { color: var(--gold); }
+
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--muted-tan);
+    line-height: 1.6;
+    max-width: 260px;
+    margin-bottom: 28px;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 16px;
+  }
+  .social-btn {
+    width: 36px; height: 36px;
+    border: 1px solid #3a2e28;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    text-decoration: none;
+    color: var(--muted-tan);
+    transition: all 0.2s;
+  }
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .footer-col-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .footer-links a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--muted-tan);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--cream); }
+
+  .footer-bottom {
+    border-top: 1px solid #2a1e18;
+    padding-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: rgba(184,168,152,0.4);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow { animation: fadeUp 0.7s ease 0.2s both; }
+  .hero-title { animation: fadeUp 0.7s ease 0.4s both; }
+  .hero-sub { animation: fadeUp 0.7s ease 0.6s both; }
+  .hero-actions { animation: fadeUp 0.7s ease 0.8s both; }
+
+  /* RESPONSIVE (minimal) */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .services-grid, .pricing-grid, .process-steps { grid-template-columns: 1fr; }
+    .testimonials-inner, .cta-band, .footer-top { grid-template-columns: 1fr; }
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero-left { padding: 120px 24px 80px; }
+    .services, .pricing, .testimonials, .process, .cta-band { padding: 80px 24px; }
+    footer { padding: 40px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Motion <span>Picture</span> Booth</a>
+  <ul class="nav-links">
+    <li><a href="#">Services</a></li>
+    <li><a href="#">Gallery</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <a class="nav-cta" href="tel:7143483922">Book Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Cinematic Experiences</p>
+    <h1 class="hero-title">Every Event<br>Deserves a<br><em>Standing Ovation</em></h1>
+    <p class="hero-sub">Premium photo & video booths that transform your celebration into a timeless cinematic memory.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="tel:7143483922">Book Your Booth</a>
+      <a class="btn-ghost" href="#">View Gallery <span class="btn-ghost-arrow">↗</span></a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="film-sprockets-left">
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+    </div>
+
+    <div class="hero-film-strip">
+      <div class="film-frame">
+        <div class="film-frame-inner g1">
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+            <svg width="80" height="110" viewBox="0 0 80 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="5" width="60" height="100" rx="4" stroke="rgba(201,168,76,0.4)" stroke-width="1.5"/>
+              <rect x="20" y="15" width="40" height="50" rx="2" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+              <circle cx="40" cy="85" r="8" stroke="rgba(201,168,76,0.4)" stroke-width="1.5"/>
+              <rect x="5" y="20" width="5" height="8" rx="1" fill="rgba(201,168,76,0.2)"/>
+              <rect x="70" y="20" width="5" height="8" rx="1" fill="rgba(201,168,76,0.2)"/>
+              <rect x="5" y="34" width="5" height="8" rx="1" fill="rgba(201,168,76,0.2)"/>
+              <rect x="70" y="34" width="5" height="8" rx="1" fill="rgba(201,168,76,0.2)"/>
+              <rect x="5" y="48" width="5" height="8" rx="1" fill="rgba(201,168,76,0.2)"/>
+              <rect x="70" y="48" width="5" height="8" rx="1" fill="rgba(201,168,76,0.2)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="film-frame">
+        <div class="film-frame-inner g3">
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;">
+              <div style="font-family:'Playfair Display',serif;font-size:48px;font-style:italic;color:rgba(201,168,76,0.4);line-height:1;">♦</div>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(201,168,76,0.3);margin-top:8px;">Est. 2020</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="film-frame">
+        <div class="film-frame-inner g2">
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+            <div style="font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:rgba(201,168,76,0.35);text-align:center;line-height:2;letter-spacing:0.05em;">Weddings<br>Corporate<br>Milestones<br>Galas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="film-sprockets-right">
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+      <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+    </div>
+
+    <div class="hero-overlay-text">Motion Picture Booth ✦ Los Angeles</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Weddings <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Corporate Events <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Birthday Parties <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Quinceañeras <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Bar & Bat Mitzvahs <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Galas <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Graduations <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Brand Activations <span class="ticker-dot">✦</span></span>
+    <!-- duplicated for seamless loop -->
+    <span class="ticker-item">Weddings <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Corporate Events <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Birthday Parties <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Quinceañeras <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Bar & Bat Mitzvahs <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Galas <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Graduations <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Brand Activations <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <p class="section-label">What We Offer</p>
+  <h2 class="section-title">Booths Built for<br><em>the Spotlight</em></h2>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <span class="service-number">01</span>
+      <div class="service-icon">📸</div>
+      <h3 class="service-name">DSLR Photo Booth</h3>
+      <p class="service-desc">Professional-grade DSLR camera, unlimited sessions, custom print design, and a fabric backdrop — the heart of every package.</p>
+      <a class="service-link" href="tel:7143483922">Get a Quote</a>
+    </div>
+    <div class="service-card">
+      <span class="service-number">02</span>
+      <div class="service-icon">🎬</div>
+      <h3 class="service-name">360° Video Booth</h3>
+      <p class="service-desc">Our cinematic 360° platform delivers the Hollywood slow-mo effect — included in the Hollywood Deluxe package.</p>
+      <a class="service-link" href="tel:7143483922">Get a Quote</a>
+    </div>
+    <div class="service-card">
+      <span class="service-number">03</span>
+      <div class="service-icon">🏕</div>
+      <h3 class="service-name">Enclosed Booth</h3>
+      <p class="service-desc">A 10×10' canopy or 8×8' enclosure upgrade for a fully immersive, private booth experience at your event.</p>
+      <a class="service-link" href="tel:7143483922">Get a Quote</a>
+    </div>
+    <div class="service-card">
+      <span class="service-number">04</span>
+      <div class="service-icon">📦</div>
+      <h3 class="service-name">Drop-Off Booth</h3>
+      <p class="service-desc">Starting at $250 — we drop off, set up, and pick up. iPad camera, digital props, custom template, and on-call support.</p>
+      <a class="service-link" href="tel:7143483922">Get a Quote</a>
+    </div>
+    <div class="service-card">
+      <span class="service-number">05</span>
+      <div class="service-icon">✨</div>
+      <h3 class="service-name">Glam Filter</h3>
+      <p class="service-desc">Cinematic glam filters applied live — a stunning upgrade available in the Director's Cut package and above.</p>
+      <a class="service-link" href="tel:7143483922">Get a Quote</a>
+    </div>
+    <div class="service-card">
+      <span class="service-number">06</span>
+      <div class="service-icon">🎭</div>
+      <h3 class="service-name">CGI Greenscreen</h3>
+      <p class="service-desc">Transport your guests anywhere on earth — or beyond. Custom CGI backgrounds exclusive to the Hollywood Deluxe package.</p>
+      <a class="service-link" href="tel:7143483922">Get a Quote</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="about">
+  <p class="section-label">The Experience</p>
+  <h2 class="section-title">Effortless from Start<br><em>to Standing Ovation</em></h2>
+
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-num">1</div>
+      <h3 class="step-title">Book Online</h3>
+      <p class="step-desc">Choose your booth, date, and duration. We'll confirm your event details within 24 hours.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">2</div>
+      <h3 class="step-title">We Customize</h3>
+      <p class="step-desc">Our team designs custom print templates, overlays, and backdrops matched to your event theme.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">3</div>
+      <h3 class="step-title">We Set Up</h3>
+      <p class="step-desc">Our attendants arrive early, handle everything, and stay for the duration of your rental.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">4</div>
+      <h3 class="step-title">You Enjoy</h3>
+      <p class="step-desc">Guests get instant prints and a digital gallery delivered within 24 hours of your event.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY STRIP -->
+<section class="gallery-strip">
+  <div class="gallery-row">
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1519741497674-611481863552?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Weddings</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1511578314322-379afb476865?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Corporate</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Celebrations</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Galas</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Parties</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Birthdays</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Events</div></div></div>
+    <!-- duplicated for seamless loop -->
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1519741497674-611481863552?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Weddings</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1511578314322-379afb476865?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Corporate</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Celebrations</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Galas</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Parties</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Birthdays</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Events</div></div></div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1556125574-d7f27ec36a06?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Quinceañeras</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1478146896981-b80fe463b330?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Holiday</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Concerts</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1601042879364-f3947d3f9c16?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Graduations</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Sweet 16</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Anniversaries</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Brand Events</div></div></div>
+    <!-- duplicated for seamless loop -->
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1556125574-d7f27ec36a06?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Quinceañeras</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1478146896981-b80fe463b330?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Holiday</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Concerts</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1601042879364-f3947d3f9c16?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Graduations</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Sweet 16</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Anniversaries</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner" style="background:url('https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=560&q=80') center/cover no-repeat;"><div class="gallery-label">Brand Events</div></div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <p class="section-label">Investment</p>
+  <h2 class="section-title">Simple Pricing,<br><em>Unforgettable Results</em></h2>
+
+  <p style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);margin-top:-40px;margin-bottom:24px;">*A la carte items available. Save big with our packages.</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <p class="pricing-tier">Entry-Tier · Open Booth</p>
+      <h3 class="pricing-name">"Take One"</h3>
+      <div class="pricing-price">$500</div>
+      <ul class="pricing-features">
+        <li>2 hrs DSLR photobooth rental</li>
+        <li>Unlimited sessions & prints</li>
+        <li>Custom print design</li>
+        <li>Onsite attendant + props</li>
+        <li>Digital gallery</li>
+        <li>Fabric backdrop</li>
+        <li>1 hr setup + 1 hr strike</li>
+      </ul>
+      <a class="pricing-btn" href="tel:7143483922">Book This Package</a>
+    </div>
+
+    <div class="pricing-card featured">
+      <span class="featured-badge">23% Off — $1,300 value</span>
+      <p class="pricing-tier">Value-Tier · Enclosed Booth</p>
+      <h3 class="pricing-name">"Director's Cut"</h3>
+      <div class="pricing-price">$1,000 <span style="text-decoration:line-through;font-size:18px;opacity:0.5;">$1,300</span></div>
+      <ul class="pricing-features">
+        <li>Everything in Take One +</li>
+        <li>4 hrs DSLR photobooth rental</li>
+        <li>10×10' canopy or 8×8' enclosure</li>
+        <li>Glam filter option</li>
+        <li>2 onsite attendants</li>
+        <li>USB & digital gallery</li>
+        <li>Fabric/custom backdrop</li>
+      </ul>
+      <a class="pricing-btn" href="tel:7143483922">Book This Package</a>
+    </div>
+
+    <div class="pricing-card">
+      <p class="pricing-tier">Top-Tier · Enclosed + 360°</p>
+      <h3 class="pricing-name">"Hollywood Deluxe"</h3>
+      <div class="pricing-price">$1,500 <span style="text-decoration:line-through;font-size:18px;opacity:0.4;">$2,700</span></div>
+      <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;color:var(--gold);text-transform:uppercase;margin-bottom:16px;">44% Off — $2,700 value</p>
+      <ul class="pricing-features">
+        <li>Everything in Director's Cut +</li>
+        <li>5 hrs DSLR + 360° video rental</li>
+        <li>Up to 4 onsite attendants</li>
+        <li>Scrapbook station</li>
+        <li>Fabric/custom backdrop or CGI greenscreen</li>
+      </ul>
+      <a class="pricing-btn" href="tel:7143483922">Book This Package</a>
+    </div>
+  </div>
+
+  <!-- Drop-off booth callout -->
+  <div style="margin-top:2px;background:var(--deep-brown);padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;">
+    <div>
+      <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">Also Available</p>
+      <h3 style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--cream);margin-bottom:8px;">Drop-Off Booth</h3>
+      <p style="font-family:'Playfair Display',serif;font-size:40px;font-weight:900;color:var(--gold);margin:16px 0;">Starting at $250</p>
+      <p style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);line-height:1.7;">Perfect for intimate gatherings — we drop off, set up, and pick up. You handle the fun.</p>
+    </div>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;">
+      <li style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);display:flex;align-items:center;gap:12px;"><span style="color:var(--gold);font-style:normal;font-size:10px;">✦</span> iPad camera · Open booth</li>
+      <li style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);display:flex;align-items:center;gap:12px;"><span style="color:var(--gold);font-style:normal;font-size:10px;">✦</span> Dropoff + setup + pickup included</li>
+      <li style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);display:flex;align-items:center;gap:12px;"><span style="color:var(--gold);font-style:normal;font-size:10px;">✦</span> Digital props & digital copies</li>
+      <li style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);display:flex;align-items:center;gap:12px;"><span style="color:var(--gold);font-style:normal;font-size:10px;">✦</span> Custom template design</li>
+      <li style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted-tan);display:flex;align-items:center;gap:12px;"><span style="color:var(--gold);font-style:normal;font-size:10px;">✦</span> On-call customer support</li>
+    </ul>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-inner">
+    <div>
+      <p class="section-label">Reviews</p>
+      <h2 class="section-title" style="margin-bottom:40px;">What Guests<br><em>Are Saying</em></h2>
+      <div class="testimonials-quotes">
+        <div class="testimonial active">
+          <p class="testimonial-text">"The booth was the highlight of our wedding reception. Every single guest had a turn, and we're still looking through the gallery months later."</p>
+          <p class="testimonial-author">— Sofia R., Wedding · Beverly Hills</p>
+        </div>
+        <div class="testimonial">
+          <p class="testimonial-text">"We booked the 360° for our company gala. Absolutely cinematic. Our branding looked incredible and our team is still sharing the videos."</p>
+          <p class="testimonial-author">— Marcus T., Corporate Event · Downtown LA</p>
+        </div>
+        <div class="testimonial">
+          <p class="testimonial-text">"From booking to setup, everything was seamless. The attendant was so professional and made everyone feel comfortable in front of the camera."</p>
+          <p class="testimonial-author">— Isabella M., Quinceañera · Pasadena</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonials-stat">
+      <span class="stat-big">500+</span>
+      <span class="stat-label">events captured</span>
+      <span class="stat-sub">across Southern California</span>
+      <div style="margin-top:40px;display:flex;gap:24px;justify-content:center;">
+        <div>
+          <span style="font-family:'Playfair Display',serif;font-size:40px;font-weight:900;font-style:italic;color:var(--gold);">★★★★★</span>
+          <span style="display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(184,168,152,0.5);margin-top:6px;">5.0 on Google</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band" id="contact" style="display:block;text-align:center;padding:120px 64px;">
+  <p class="section-label" style="justify-content:center;margin-bottom:24px;">Ready to Book?</p>
+  <h2 class="cta-title" style="font-size:clamp(44px,5vw,80px);margin-bottom:32px;">Your Next Event<br>Deserves the <em>Full Treatment</em></h2>
+  <p style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--muted-tan);margin-bottom:56px;line-height:1.7;">Call or email us to check availability and get a custom quote for your event.</p>
+  <div style="display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap;">
+    <a href="tel:7143483922" class="btn-primary" style="font-size:14px;padding:20px 48px;">📞 714.348.3922</a>
+    <a href="mailto:booking@motionpicbooth.com" class="btn-ghost" style="font-size:13px;">booking@motionpicbooth.com <span class="btn-ghost-arrow">↗</span></a>
+  </div>
+  <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(184,168,152,0.4);margin-top:40px;">www.motionpicbooth.com · Serving Southern California</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">Motion <span>Picture</span> Booth</div>
+      <p class="footer-tagline">Premium photo & video booth rentals for events across Southern California.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="#">ig</a>
+        <a class="social-btn" href="#">fb</a>
+        <a class="social-btn" href="#">yt</a>
+        <a class="social-btn" href="#">tk</a>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Services</p>
+      <ul class="footer-links">
+        <li><a href="#">Photo Booth</a></li>
+        <li><a href="#">Video Booth</a></li>
+        <li><a href="#">360° Spinner</a></li>
+        <li><a href="#">Drop-Off Booth</a></li>
+        <li><a href="#">Activations</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Events</p>
+      <ul class="footer-links">
+        <li><a href="#">Weddings</a></li>
+        <li><a href="#">Corporate</a></li>
+        <li><a href="#">Quinceañeras</a></li>
+        <li><a href="#">Galas</a></li>
+        <li><a href="#">Graduations</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Contact</p>
+      <ul class="footer-links">
+        <li><a href="#">Book Now</a></li>
+        <li><a href="#">Pricing Guide</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="mailto:booking@motionpicbooth.com">booking@motionpicbooth.com</a></li>
+        <li><a href="tel:7143483922">714.348.3922</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 Motion Picture Booth. All rights reserved.</span>
+    <span class="footer-copy">714.348.3922 · booking@motionpicbooth.com · www.motionpicbooth.com</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .service-card, .testimonial').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      ring.style.width = '56px';
+      ring.style.height = '56px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px';
+      cursor.style.height = '10px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+    });
+  });
+
+  // Testimonial rotation
+  const testimonials = document.querySelectorAll('.testimonial');
+  let current = 0;
+  setInterval(() => {
+    testimonials[current].classList.remove('active');
+    current = (current + 1) % testimonials.length;
+    testimonials[current].classList.add('active');
+  }, 4000);
+
+  // Film frame animation
+  document.querySelectorAll('.film-frame-inner').forEach((el, i) => {
+    setTimeout(() => { el.style.transform = 'scale(1)'; }, i * 500);
+  });
+</script>
+</body>
+</html>
